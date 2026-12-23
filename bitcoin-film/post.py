@@ -1,9 +1,11 @@
 """Grade, bloom, grain and typography: turns raw renders into 1920x1080 frames (without the seal line)."""
 import os
+import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from scipy.ndimage import gaussian_filter
 from timeline import SCENES, START, WORDS, TOTAL
+cv2.setNumThreads(1)                     # frames are already composed in parallel processes
 HERE = os.path.dirname(os.path.abspath(__file__)); FPS = 24
 W, H, PH, Y0 = 1920, 1080, 804, 138
 F = lambda n, s: ImageFont.truetype(f'{HERE}/assets/{n}.ttf', s)
@@ -20,7 +22,6 @@ def raw(frames, scene, f):
 
 
 def _open16(p):
-    import cv2
     a = cv2.imread(p, cv2.IMREAD_UNCHANGED)
     if a is None: raise FileNotFoundError(p)
     a = a[..., ::-1].astype(np.float32) / (65535 if a.dtype == np.uint16 else 255)
@@ -28,7 +29,6 @@ def _open16(p):
 
 
 def picture(frames, scene, f):
-    import cv2
     a = _open16(f'{frames}/{scene}/{f:04d}.png')
     a = np.clip(cv2.resize(a, (W, PH), interpolation=cv2.INTER_LANCZOS4), 0, 1)
     a = np.clip(a + .35 * (a - cv2.GaussianBlur(a, (0, 0), 1.6)), 0, 1)

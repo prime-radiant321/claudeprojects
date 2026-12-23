@@ -39,7 +39,7 @@ def stamp(fr, k, prev, fonts={}):
 
 def encode(fr, path, crf):
     p = subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1920x1080', '-r', str(FPS), '-i', '-',
-        '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-preset', 'medium', '-crf', str(crf), '-pix_fmt', 'yuv420p', '-bf', '0',
+        '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-preset', 'slow', '-crf', str(crf), '-pix_fmt', 'yuv420p', '-bf', '0',
         '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709',
         '-x264-params', 'keyint=24:min-keyint=24:scenecut=0:open-gop=0:aq-mode=3', '-f', 'h264', path], input=fr.tobytes(), check=True)
     return open(path, 'rb').read()

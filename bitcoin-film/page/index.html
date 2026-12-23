@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>The heaviest memory</title>
+<meta name="claude:search" content="A two-minute film that explains Bitcoin through a stone coin at the bottom of the Pacific, with a checker underneath. The film is itself a proof-of-work chain, one block per second. Press a second to flip one bit of it and watch every later second break. Deep-sea teal page with a contact sheet of film stills. Also: blockchain demo, hash chain visualiser.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@300;400&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sea:#07333d;--deep:#052229;--ink:#f3ecdd;--sand:#d9b48a;--dim:#a9c3c2;--hurt:#ff6a4d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sea);color:var(--ink);font:300 18px/1.55 Spectral,Georgia,serif;overflow-x:clip}
+.film{background:#000}
+video{display:block;width:100%;max-height:82vh;aspect-ratio:16/9;margin:auto;background:#000}
+main{max-width:1240px;margin:auto;padding:clamp(28px,5vw,64px) max(5vw,16px)}
+h1{font:300 clamp(34px,5vw,52px)/1.05 Spectral,Georgia,serif;margin:0 0 .5em;text-wrap:balance}
+p{max-width:62ch;margin:0 0 1em}
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:5px;margin:28px 0 20px}
+.sheet button{appearance:none;border:0;padding:0;aspect-ratio:2.39;background-color:#021316;background-size:1100% auto;position:relative;cursor:pointer;min-height:36px;border-radius:2px;overflow:hidden}
+.sheet button::after{content:"";position:absolute;inset:0;background:var(--hurt);mix-blend-mode:multiply;opacity:0}
+.sheet .bad{filter:saturate(.35) contrast(1.05)}.sheet .bad::after{opacity:1;mix-blend-mode:color}
+.sheet .cut{outline:3px solid var(--hurt);outline-offset:1px;z-index:1}
+.sheet button:hover{outline:2px solid var(--ink)}:focus-visible{outline:3px solid var(--sand)!important;outline-offset:2px}
+.say{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;min-height:52px}
+#verdict{font-size:clamp(20px,2.4vw,26px);line-height:1.3;margin:0;flex:1 1 320px}
+.act,label.act{font:400 16px/1 Spectral,Georgia,serif;color:var(--deep);background:var(--sand);border:0;border-radius:3px;padding:14px 20px;min-height:44px;cursor:pointer;display:inline-block}
+.act[hidden]{display:none}label.act{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--dim)}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-within{outline:3px solid var(--sand)}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 20px;margin:24px 0 0;font:14px/1.5 "JetBrains Mono",monospace;color:var(--dim)}
+dd{margin:0;overflow-wrap:anywhere;color:var(--ink)}dt{font-family:Spectral,serif;font-size:16px}
+.how{background:var(--deep)}.how main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 48px}
+h2{font:400 22px/1.2 Spectral,Georgia,serif;margin:0 0 .4em}.how p{font-size:17px;color:#d7e2dd;margin:0}
+a{color:var(--sand)}@media(max-width:560px){dl{grid-template-columns:1fr}dd{margin-bottom:8px}.sheet{grid-template-columns:repeat(auto-fill,minmax(66px,1fr))}}
+</style></head><body>
+<div class="film"><video id="v" src="the-heaviest-memory.mp4" poster="poster.jpg" controls playsinline preload="metadata"></video></div>
+<main>
+<h1>Now try to change it</h1>
+<p>Every still below is one second of the film. Your browser has just recomputed the whole chain from the video file. Press any second to flip a single bit inside it, too small a change to see, and check again.</p>
+<div class="sheet" id="sheet" aria-label="Seconds of the film"></div>
+<div class="say"><p id="verdict" role="status">Reading the film…</p><button class="act" id="mend" hidden>Put it back</button><label class="act">Check a copy you have<input type="file" id="file" accept="video/mp4"></label></div>
+<dl id="facts"></dl>
+</main>
+<div class="how"><main>
+<div><h2>What a seal is</h2><p>Take the previous second’s seal, add this second’s picture and a guess, and run it through SHA-256 twice. If the result doesn’t start with enough zeros, change the guess and go again. Bitcoin seals its pages by the same rule, only with a far harder target.</p></div>
+<div><h2>Why it breaks forwards</h2><p>Each second is encoded with the seal of the one before it drawn into the picture. Touch second 31 and its seal changes, so second 32 is sealed to something that no longer exists, and so on to the end.</p></div>
+<div><h2>What it can’t show</h2><p>Someone could reseal this film in minutes, because only one computer sealed it. Bitcoin’s weight comes from a whole network that never stops sealing, and from thousands of people who each hold a copy.</p></div>
+</main></div>
+<script>{
+const $=i=>document.getElementById(i),K=new Uint32Array(64),IV=[];
+{let n=0;for(let p=2;n<64;p++){let q=1;for(let d=2;d*d<=p;d++)if(p%d===0){q=0;break}if(q){const f=x=>((x-Math.floor(x))*4294967296)>>>0;if(n<8)IV[n]=f(Math.sqrt(p));K[n++]=f(Math.cbrt(p))}}}
+function sha(parts){ // SHA-256 over a list of byte arrays
+  const s=Uint32Array.from(IV),w=new Uint32Array(64),b=new Uint8Array(64);let n=0,len=0;
+  const go=(d,o)=>{for(let i=0;i<16;i++,o+=4)w[i]=d[o]<<24|d[o+1]<<16|d[o+2]<<8|d[o+3];
+    for(let i=16;i<64;i++){const x=w[i-15],y=w[i-2];w[i]=w[i-16]+w[i-7]+((x>>>7|x<<25)^(x>>>18|x<<14)^x>>>3)+((y>>>17|y<<15)^(y>>>19|y<<13)^y>>>10)}
+    let[a,c,e,f,g,h,k,m]=s;for(let i=0;i<64;i++){const t=m+((g>>>6|g<<26)^(g>>>11|g<<21)^(g>>>25|g<<7))+(g&h^~g&k)+K[i]+w[i]|0,u=((a>>>2|a<<30)^(a>>>13|a<<19)^(a>>>22|a<<10))+(a&c^a&e^c&e)|0;m=k;k=h;h=g;g=f+t|0;f=e;e=c;c=a;a=t+u|0}
+    s[0]+=a;s[1]+=c;s[2]+=e;s[3]+=f;s[4]+=g;s[5]+=h;s[6]+=k;s[7]+=m};
+  const add=d=>{let i=0;len+=d.length;if(n){while(n<64&&i<d.length)b[n++]=d[i++];if(n<64)return;go(b,0);n=0}for(;i+64<=d.length;i+=64)go(d,i);while(i<d.length)b[n++]=d[i++]};
+  parts.forEach(add);const L=len,p=new Uint8Array((n<56?56:120)-n+8);p[0]=128;new DataView(p.buffer).setUint32(p.length-4,L*8>>>0);new DataView(p.buffer).setUint32(p.length-8,Math.floor(L/536870912));add(p);
+  const o=new Uint8Array(32),v=new DataView(o.buffer);s.forEach((x,i)=>v.setUint32(i*4,x));return o}
+const hex=a=>[...a].map(x=>x.toString(16).padStart(2,'0')).join('');
+function parse(d){ // just enough MP4 to find every coded picture and audio packet
+  const V=new DataView(d.buffer),u=a=>V.getUint32(a),nm=a=>String.fromCharCode(...d.subarray(a,a+4));
+  const box=([a,b],t)=>{const r=[];while(a+8<=b){let n=u(a),h=8;if(n===1){n=u(a+8)*2**32+u(a+12);h=16}if(!n)n=b-a;if(nm(a+4)===t)r.push([a+h,a+n]);a+=n}return r};
+  const T={};for(const t of box(box([0,d.length],'moov')[0],'trak')){const m=box(t,'mdia')[0];T[nm(box(m,'hdlr')[0][0]+8)]=box(box(m,'minf')[0],'stbl')[0]}
+  const smp=st=>{const z=box(st,'stsz')[0][0],fx=u(z+4),n=u(z+8),sz=i=>fx||u(z+12+4*i),co=box(st,'stco')[0],c=co||box(st,'co64')[0],nc=u(c[0]+4),off=i=>co?u(c[0]+8+4*i):u(c[0]+8+8*i)*2**32+u(c[0]+12+8*i),s=box(st,'stsc')[0][0],ne=u(s+4),r=[];let k=0;
+    for(let e=0;e<ne;e++){const a=u(s+8+12*e),b=e+1<ne?u(s+20+12*e):nc+1,per=u(s+12+12*e);for(let ch=a-1;ch<b-1;ch++){let p=off(ch);for(let i=0;i<per&&k<n;i++){r.push([p,sz(k)]);p+=sz(k++)}}}return r};
+  const sec=[];for(const[p0,n]of smp(T.vide)){let p=p0,key=0;const un=[];while(p<p0+n){const m=u(p),t=d[p+4]&31;if(t===5)key=1;if(t===1||t===5)un.push(d.subarray(p,p+4+m));p+=4+m}if(key)sec.push([]);sec[sec.length-1].push(...un)}
+  const tag='{"sealed-film"',te=[...tag].map(c=>c.charCodeAt(0));let at=-1;const mv=box([0,d.length],'moov')[0];
+  o:for(let i=mv[0];i<mv[1];i++){for(let j=0;j<te.length;j++)if(d[i+j]!==te[j])continue o;at=i;break}
+  if(at<0)throw Error('no seals');let e=at;while(d[e]!==125)e++;
+  return{sec,audio:smp(T.soun).map(([p,n])=>d.subarray(p,p+n)),note:JSON.parse(new TextDecoder().decode(d.subarray(at,e+1)))}}
+let F,pics,snd,cut=-1,own=false;const N=113,cells=[];
+for(let i=0;i<N;i++){const b=document.createElement('button');b.style.backgroundImage='url(stills.jpg)';b.style.backgroundPosition=`${i%11*10}% ${Math.floor(i/11)*10}%`;b.setAttribute('aria-label','Flip a bit in second '+i);b.title='Second '+i;b.onclick=()=>F&&tamper(i);$('sheet').append(b);cells.push(b)}
+function chain(P){let prev=snd;const rows=[];P.forEach((pic,k)=>{const h=new Uint8Array(44),v=new DataView(h.buffer);h.set(pic);v.setUint32(32,k);const n=F.note.nonces[k]||0;v.setUint32(36,Math.floor(n/2**32));v.setUint32(40,n>>>0);prev=sha([sha([prev,h])]);const top=new DataView(prev.buffer).getUint32(0);rows.push([top>>>32-F.note.bits===0,hex(prev)])});return rows}
+function show(rows){const bad=rows.filter(r=>!r[0]).length,k=cut<0?rows.findIndex(r=>!r[0]):cut;cells.forEach((c,i)=>{c.className=(rows[i]&&rows[i][0]?'':'bad')+(i===cut?' cut':'')});
+  const whole=!bad&&rows.length===F.note.nonces.length&&rows[rows.length-1][1]===F.note.tip;
+  $('verdict').textContent=whole?`All ${rows.length} seconds are sealed. ${own?'Your copy':'This film'} is exactly as it was made.`:cut>=0?`One bit changed in second ${cut}. ${bad} seconds are now broken, ${rows.length-bad} still hold.`:`This copy has been altered, starting at second ${Math.max(k,0)}.`;
+  $('mend').hidden=cut<0;const i=Math.max(cut,0),f=[['Difficulty',`${F.note.bits} zero bits, about ${(2**F.note.bits).toLocaleString('en')} guesses a second of film`]];if(cut>=0)f.push([`Seal of second ${cut} was`,good[cut][1]],['Now it is',rows[cut][1]]);else f.push(['Seal of the last second',rows[rows.length-1][1]]);
+  $('facts').replaceChildren(...f.flatMap(([a,b])=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=a;d.textContent=b;return[t,d]}))}
+let good=[];
+function tamper(i){cut=i;const un=F.sec[i],m=un[un.length>>1].slice();m[m.length>>1]^=1;const P=pics.slice();P[i]=sha(un.map((x,j)=>j===un.length>>1?m:x));show(chain(P))}
+function load(buf,mine){try{const d=new Uint8Array(buf);F=parse(d);pics=F.sec.map(sha);snd=sha(F.audio);cut=-1;own=mine;good=chain(pics);show(good)}catch(e){$('verdict').textContent=mine?'That file carries no seals. A copy that has been re-encoded, by a messaging app for example, loses them.':'The film could not be read here: '+e.message}}
+$('mend').onclick=()=>{cut=-1;show(good)};
+$('file').onchange=e=>{const f=e.target.files[0];if(f)f.arrayBuffer().then(b=>load(b,true))};
+(async()=>{try{const r=await fetch('the-heaviest-memory.mp4');if(!r.ok)throw Error(r.status);const rd=r.body.getReader(),q=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;q.push(value);n+=value.length;$('verdict').textContent=`Reading the film… ${(n/1048576).toFixed(0)} MB`}
+  const all=new Uint8Array(n);let o=0;for(const x of q){all.set(x,o);o+=x.length}$('verdict').textContent='Recomputing every seal…';setTimeout(()=>load(all.buffer,false),30)}catch(e){$('verdict').textContent='The film could not be loaded for checking. You can still check a copy you have.'}})();
+}</script></body></html>

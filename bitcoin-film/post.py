@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); FPS = 24
 W, H, PH, Y0 = 1920, 1080, 804, 138
 F = lambda n, s: ImageFont.truetype(f'{HERE}/assets/{n}.ttf', s)
 _rng = np.random.default_rng(9)
-_grain = [gaussian_filter(_rng.standard_normal((PH + 64, W + 64)), .62).astype(np.float32) * 1.9 for _ in range(4)]
+_grain = [gaussian_filter(_rng.standard_normal((PH + 64, W + 64)), .62).astype(np.float32) * 1.0 for _ in range(4)]
 yy, xx = np.mgrid[0:PH, 0:W].astype(np.float32)
 _vig = 1 - .30 * np.clip((((xx / W - .5) / .62) ** 2 + ((yy / PH - .5) / .72) ** 2), 0, 1.6)[..., None] ** 1.4
 ss = lambda a, b, x: (lambda u: u * u * (3 - 2 * u))(min(1, max(0, (x - a) / (b - a))))

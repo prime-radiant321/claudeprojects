@@ -54,7 +54,7 @@ def words(text, style):
     def width(t):                                # kerning-aware width plus tracking
         return d.textlength(t, font=f) + track * (len(t) - 1)
     n = len(lines); hgt = n * lead
-    x = {'left': 120, 'lowleft': 120, 'right': 1090}.get(style); y = {'left': PH * .36 - hgt / 2, 'top': 74, 'low': PH - 56 - hgt, 'lowleft': PH - 64 - hgt, 'right': 74,
+    x = {'left': 120, 'lowleft': 120, 'right': 1034}.get(style); y = {'left': PH * .36 - hgt / 2, 'top': 74, 'low': PH - 56 - hgt, 'lowleft': PH - 64 - hgt, 'right': 74,
          'title': PH / 2 - 128, 'mid': PH / 2 - hgt / 2 - 8, 'tag': 60}[style]
     for i, t in enumerate(lines):
         cx = x if x is not None else (W - width(t)) / 2; px = cx
@@ -79,7 +79,7 @@ def counter(img, t):
     n = 21e6 * (1 - 2 ** -(z + 1)); al = ss(4.4, 5.0, t) * (1 - ss(10.5, 10.9, t))
     if al <= 0: return img
     L = Image.new('L', (W, PH), 0); d = ImageDraw.Draw(L)
-    d.text((1093, 236), f'{n:,.0f}'.rjust(10), font=F('Mono', 30), fill=255); d.text((1292, 245), 'COINS ISSUED', font=F('Mono', 18), fill=170)
+    d.text((1037, 232), f'{n:,.0f}'.rjust(10), font=F('Mono', 30), fill=255); d.text((1236, 241), 'COINS ISSUED', font=F('Mono', 18), fill=170)
     a = np.asarray(L, np.float32) / 255
     return put(img, a, np.clip(gaussian_filter(a, 8) * 2, 0, .6), al, (.96, .70, .33))
 

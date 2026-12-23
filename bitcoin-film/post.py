@@ -95,6 +95,8 @@ def frame(frames, n):
         img = np.array((1.0, .62, .22), np.float32) * np.clip(g * 1.5 * np.exp(-r ** 2 * (1 + u * 1.8)), 0, 1) + np.array((.10, .05, .015), np.float32) * np.exp(-r ** 2 * 1.5)
     else:
         img = picture(frames, scene, f)
+        if scene == 's5':                        # open up the night after the collapse
+            k = ss(7.0, 9.0, u); img = img ** (1 - .24 * k) * (1 + .06 * k)
         a, b = FADES[scene]
         k = ss(0, a, u) * (ss(d, d - b, u) if b else 1) if b else ss(0, a, u)
         img = img * k

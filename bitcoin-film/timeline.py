@@ -25,7 +25,7 @@ WORDS = [
  ('s5', 12.2, 16.5, 'And everyone else\u2019s copy is still standing.', 'low'),
  ('s6', .6, 3.8, 'Whoever finds a seal\nis paid in new coins.', 'right'),
  ('s6', 4.2, 6.9, 'Every four years,\nthe payment halves.', 'right'),
- ('s6', 7.3, 10.6, 'So there will only ever be\n21 million.', 'right'),
+ ('s6', 7.3, 10.6, 'So there will only\never be 21 million.', 'right'),
  ('s7', .8, 3.7, 'No stone. No bank. No king.', 'left'),
  ('s7', 4.1, 6.9, 'Just a memory,\ntoo heavy to rewrite.', 'left'),
  ('title', .15, 2.75, 'Bitcoin', 'title'),

@@ -7,10 +7,10 @@ remembers whose it was. Money was the memory. Bitcoin is a way for strangers to 
 
 ## Check it
 
-    python verify.py the-heaviest-memory.mp4               # recompute every seal from the file alone
-    python verify.py the-heaviest-memory.mp4 --tamper 31   # flip one bit in second 31 and watch the rest break
+    python verify.py page/the-heaviest-memory.mp4               # recompute every seal from the file alone
+    python verify.py page/the-heaviest-memory.mp4 --tamper 31   # flip one bit in second 31 and watch the rest break
 
-`verify.py` needs only Python's standard library. `page/index.html` does the same in a browser.
+`verify.py` needs only Python's standard library. `page/index.html` does the same in a browser (serve the folder: `python -m http.server -d page`).
 
 - One block is one second of film. `seal = SHA256(SHA256(previous seal | SHA256(picture data) | second | nonce))`
   and must start with 28 zero bits.

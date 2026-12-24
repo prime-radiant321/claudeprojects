@@ -32,6 +32,7 @@ WORDS = [
  ('s8', 1.45, 3.9, 'You may have noticed the numbers\nin the corner.', 'low'),
  ('s8', 4.0, 7.6, 'Every second of this film is sealed\nto the second before it.', 'low'),
  ('s8', 8.1, 11.4, 'Change a single frame,\nand everything after it breaks.', 'low'),
- ('s8', 12.0, 16.0, 'This was never a film about a blockchain.\nThis film is one.', 'low'),
+ ('s8', 12.0, 16.0, 'This was never a film\nabout a blockchain.', 'sideL'),
+ ('s8', 13.5, 16.0, 'This film is one.', 'sideR'),
  ('s8', 16.7, 19.6, 'Don\u2019t trust it. Verify it.', 'mid'),
 ]

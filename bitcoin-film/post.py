@@ -49,14 +49,14 @@ _tc = {}
 def words(text, style):
     """Render a caption once: (rgba float layer, soft shadow)."""
     if (text, style) in _tc: return _tc[text, style]
-    font, size, lead, track = {'title': ('Spectral-Light', 190, 200, 2), 'tag': ('Mono', 21, 30, 3), 'mid': ('Spectral-Light', 66, 84, .5)}.get(style, ('Spectral-Light', 56, 72, .4))
+    font, size, lead, track = {'title': ('Spectral-Light', 190, 200, 2), 'tag': ('Mono', 21, 30, 3), 'mid': ('Spectral-Light', 66, 84, .5), 'sideL': ('Spectral-Light', 46, 62, .4), 'sideR': ('Spectral-Light', 46, 62, .4)}.get(style, ('Spectral-Light', 56, 72, .4))
     f = F(font, size); L = Image.new('L', (W, PH), 0); d = ImageDraw.Draw(L); lines = text.split('\n')
     ln = lambda t: sum(d.textlength(c, font=f) + track for c in t) - track
     def width(t):                                # kerning-aware width plus tracking
         return d.textlength(t, font=f) + track * (len(t) - 1)
     n = len(lines); hgt = n * lead
-    x = {'left': 120, 'lowleft': 120, 'right': 1014}.get(style); y = {'left': PH * .36 - hgt / 2, 'top': 74, 'low': PH - 56 - hgt, 'lowleft': PH - 64 - hgt, 'right': 74,
-         'title': PH / 2 - 128, 'mid': PH / 2 - hgt / 2 - 8, 'tag': 60}[style]
+    x = {'left': 120, 'lowleft': 120, 'right': 1014, 'sideL': 72, 'sideR': 1480}.get(style); y = {'left': PH * .36 - hgt / 2, 'top': 74, 'low': PH - 56 - hgt, 'lowleft': PH - 64 - hgt, 'right': 74,
+         'title': PH / 2 - 128, 'mid': PH / 2 - hgt / 2 - 8, 'sideL': PH * .43 - hgt / 2, 'sideR': PH * .43 - hgt / 2, 'tag': 60}[style]
     for i, t in enumerate(lines):
         cx = x if x is not None else (W - width(t)) / 2; px = cx
         for j, c in enumerate(t):
@@ -105,7 +105,7 @@ def frame(frames, n):
         img = img * k
         if scene == 's7': g = ss(7.6, 9.0, u); img = img * (1 - g) + np.array((1.0, .70, .32), np.float32) * g
         if scene == 's8':                        # soft dark ground under the words, so they never fight the seals
-            m = (ss(1.25, 1.8, u) * ss(16.4, 15.9, u) * np.clip((yy / PH - .56) / .20, 0, 1) ** 1.3)[..., None]
+            m = (ss(1.25, 1.8, u) * ss(12.0, 11.4, u) * np.clip((yy / PH - .56) / .20, 0, 1) ** 1.3)[..., None]
             img = img * (1 - m) + cv2.GaussianBlur(img, (0, 0), 16) * .16 * m
             img = img * (1 - ss(16.0, 16.9, u) * .97)
     if scene == 's6': img = counter(img, u)

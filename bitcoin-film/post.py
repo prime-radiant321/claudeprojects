@@ -104,7 +104,10 @@ def frame(frames, n):
         k = ss(0, a, u) * (ss(d, d - b, u) if b else 1) if b else ss(0, a, u)
         img = img * k
         if scene == 's7': g = ss(7.6, 9.0, u); img = img * (1 - g) + np.array((1.0, .70, .32), np.float32) * g
-        if scene == 's8': img = img * (1 - ss(16.0, 16.9, u) * .97)
+        if scene == 's8':                        # soft dark ground under the words, so they never fight the seals
+            m = (ss(1.25, 1.8, u) * ss(16.4, 15.9, u) * np.clip((yy / PH - .56) / .20, 0, 1) ** 1.3)[..., None]
+            img = img * (1 - m) + cv2.GaussianBlur(img, (0, 0), 16) * .16 * m
+            img = img * (1 - ss(16.0, 16.9, u) * .97)
     if scene == 's6': img = counter(img, u)
     for sc, a, b, text, style in WORDS:
         if sc != scene or not a <= u <= b: continue

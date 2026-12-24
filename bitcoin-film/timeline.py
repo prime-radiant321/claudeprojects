@@ -29,7 +29,7 @@ WORDS = [
  ('s7', .8, 3.7, 'No stone. No bank. No king.', 'left'),
  ('s7', 4.1, 6.9, 'Just a memory,\ntoo heavy to rewrite.', 'left'),
  ('title', .15, 2.75, 'Bitcoin', 'title'),
- ('s8', .8, 3.6, 'You may have noticed the numbers\nin the corner.', 'low'),
+ ('s8', 1.45, 3.9, 'You may have noticed the numbers\nin the corner.', 'low'),
  ('s8', 4.0, 7.6, 'Every second of this film is sealed\nto the second before it.', 'low'),
  ('s8', 8.1, 11.4, 'Change a single frame,\nand everything after it breaks.', 'low'),
  ('s8', 12.0, 16.0, 'This was never a film about a blockchain.\nThis film is one.', 'low'),

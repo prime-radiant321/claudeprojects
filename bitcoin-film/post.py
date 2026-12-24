@@ -8,9 +8,10 @@ from timeline import SCENES, START, WORDS, TOTAL
 cv2.setNumThreads(1)                     # frames are already composed in parallel processes
 HERE = os.path.dirname(os.path.abspath(__file__)); FPS = 24
 W, H, PH, Y0 = 1920, 1080, 804, 138
+SHARP = .14
 F = lambda n, s: ImageFont.truetype(f'{HERE}/assets/{n}.ttf', s)
 _rng = np.random.default_rng(9)
-_grain = [gaussian_filter(_rng.standard_normal((PH + 64, W + 64)), .62).astype(np.float32) * 1.0 for _ in range(4)]
+_grain = [gaussian_filter(_rng.standard_normal((PH + 64, W + 64)), .62).astype(np.float32) * .4 for _ in range(4)]
 yy, xx = np.mgrid[0:PH, 0:W].astype(np.float32)
 _vig = 1 - .30 * np.clip((((xx / W - .5) / .62) ** 2 + ((yy / PH - .5) / .72) ** 2), 0, 1.6)[..., None] ** 1.4
 ss = lambda a, b, x: (lambda u: u * u * (3 - 2 * u))(min(1, max(0, (x - a) / (b - a))))
@@ -31,7 +32,7 @@ def _open16(p):
 def picture(frames, scene, f):
     a = _open16(f'{frames}/{scene}/{f:04d}.png')
     a = np.clip(cv2.resize(a, (W, PH), interpolation=cv2.INTER_LANCZOS4), 0, 1)
-    a = np.clip(a + .35 * (a - cv2.GaussianBlur(a, (0, 0), 1.6)), 0, 1)
+    a = np.clip(a + SHARP * (a - cv2.GaussianBlur(a, (0, 0), 1.6)), 0, 1)
     s = cv2.resize(a, (W // 4, PH // 4), interpolation=cv2.INTER_AREA)
     lum = s.max(-1, keepdims=True); hi = s * np.clip((lum - .62) / .3, 0, 1)
     b = .5 * cv2.GaussianBlur(hi, (0, 0), 4) + .5 * cv2.GaussianBlur(hi, (0, 0), 16) + .35 * cv2.GaussianBlur(hi, (0, 0), 42)

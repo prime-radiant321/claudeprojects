@@ -7,19 +7,9 @@ from multiprocessing import Pool
 import numpy as np
 from PIL import Image, ImageDraw
 import post
+import verify
 from timeline import TOTAL
 FPS = 24
-
-
-def vcl(h264):
-    """Coded-picture NAL units of an Annex-B stream, length-prefixed: exactly what verify.py hashes."""
-    out, i, n = [], h264.find(b'\0\0\1'), len(h264)
-    while 0 <= i < n:
-        j = h264.find(b'\0\0\1', i + 3); e = j if j >= 0 else n
-        nal = h264[i + 3:e].rstrip(b'\0') if j >= 0 else h264[i + 3:e]
-        if nal and nal[0] & 31 in (1, 5): out.append(len(nal).to_bytes(4, 'big') + nal)
-        i = j
-    return b''.join(out)
 
 
 def second(a):
@@ -37,22 +27,27 @@ def stamp(fr, k, prev, fonts={}):
     fr[:, 975:1045] = np.asarray(im); return fr
 
 
-def encode(fr, path, crf):
-    p = subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1920x1080', '-r', str(FPS), '-i', '-',
-        '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-preset', 'slow', '-crf', str(crf), '-pix_fmt', 'yuv420p', '-bf', '0',
-        '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709',
-        '-x264-params', 'keyint=24:min-keyint=24:scenecut=0:open-gop=0:aq-mode=3', '-f', 'h264', path], input=fr.tobytes(), check=True)
-    return open(path, 'rb').read()
+def encode(fr, path, budget):
+    """One second as its own closed group of pictures, at the best quality that fits the byte budget."""
+    raw = fr.tobytes()
+    for crf in (27, 29, 31, 33):
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1920x1080', '-r', str(FPS), '-i', '-',
+            '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-preset', 'medium', '-crf', str(crf), '-pix_fmt', 'yuv420p', '-bf', '3',
+            '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-video_track_timescale', '12288',
+            '-x264-params', 'keyint=24:min-keyint=24:scenecut=0:open-gop=0:aq-mode=1:psy-rd=0.5,0:deblock=1,1', path], input=raw, check=True)
+        if os.path.getsize(path) <= budget * 1024: break
+    sec = verify.Mp4(open(path, 'rb').read()).seconds()        # the very same parser the checker uses
+    assert len(sec) == 1
+    return sec[0], crf
 
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('frames'); ap.add_argument('build'); ap.add_argument('--until', type=int, default=TOTAL)
-    ap.add_argument('--bits', type=int, default=28); ap.add_argument('--crf', type=float, default=20); ap.add_argument('--miner', default='./miner'); ap.add_argument('--procs', type=int, default=3)
+    ap.add_argument('--bits', type=int, default=28); ap.add_argument('--budget', type=int, default=300, help='KB per second of film'); ap.add_argument('--miner', default='./miner'); ap.add_argument('--procs', type=int, default=3)
     a = ap.parse_args(); os.makedirs(a.build + '/seg', exist_ok=True); cj = a.build + '/chain.json'
     # the soundtrack comes first: its hash is what second 0 is sealed to
     aac = a.build + '/audio.m4a'
-    if not os.path.exists(aac): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', a.build + '/score.wav', '-c:a', 'aac', '-b:a', '192k', '-t', str(TOTAL), aac], check=True)
-    import verify
+    if not os.path.exists(aac): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', a.build + '/score.wav', '-c:a', 'aac', '-b:a', '160k', '-t', str(TOTAL), aac], check=True)
     ah = hashlib.sha256(verify.Mp4(open(aac, 'rb').read()).audio()).hexdigest()
     chain = json.load(open(cj)) if os.path.exists(cj) else {'audio': ah, 'bits': a.bits, 'blocks': []}
     assert chain['audio'] == ah and chain['bits'] == a.bits, 'soundtrack or difficulty changed: start a new build folder'
@@ -60,15 +55,15 @@ def main():
     with Pool(a.procs) as pool:
         for k, fr in zip(range(k0, a.until), pool.imap(second, [(a.frames, k) for k in range(k0, a.until)])):
             t = time.time(); prev = chain['blocks'][-1]['seal'] if k else ah
-            fr = stamp(fr, k, prev); data = encode(fr, f'{a.build}/seg/{k:03d}.h264', a.crf)
-            pic = hashlib.sha256(vcl(data)).hexdigest()
+            fr = stamp(fr, k, prev); data, crf = encode(fr, f'{a.build}/seg/{k:03d}.mp4', a.budget)
+            pic = hashlib.sha256(data).hexdigest()
             head = bytes.fromhex(prev) + bytes.fromhex(pic) + k.to_bytes(4, 'big')
             nonce, seal, tries = subprocess.run([a.miner, head.hex(), str(a.bits)], capture_output=True, text=True, check=True).stdout.split()
             assert hashlib.sha256(hashlib.sha256(head + int(nonce).to_bytes(8, 'big')).digest()).hexdigest() == seal
             chain['blocks'].append({'picture': pic, 'nonce': int(nonce), 'seal': seal, 'tries': int(tries)})
             Image.fromarray(fr[12][138:942]).resize((640, 268), Image.LANCZOS).save(f'{a.build}/seg/{k:03d}.png')
             json.dump(chain, open(cj, 'w'))
-            print(f'second {k:3d}  {seal[:20]}  {int(tries):>12,} guesses  {len(data)//1024:4d} KB  {time.time()-t:.1f}s', flush=True)
+            print(f'second {k:3d}  {seal[:20]}  {int(tries):>12,} guesses  {len(data)//1024:4d} KB (crf {crf})  {time.time()-t:.1f}s', flush=True)
     if len(chain['blocks']) >= 93 and a.until < TOTAL: atlas(a.build, chain)
     if len(chain['blocks']) == TOTAL: mux(a.build, chain)
 
@@ -85,10 +80,10 @@ def atlas(build, chain):
 
 
 def mux(build, chain):
-    with open(build + '/all.h264', 'wb') as o:
-        for k in range(TOTAL): o.write(open(f'{build}/seg/{k:03d}.h264', 'rb').read())
+    with open(build + '/list.txt', 'w') as o:
+        for k in range(TOTAL): o.write(f"file 'seg/{k:03d}.mp4'\n")
     note = json.dumps({'sealed-film': 1, 'bits': chain['bits'], 'nonces': [b['nonce'] for b in chain['blocks']], 'tip': chain['blocks'][-1]['seal']}, separators=(',', ':'))
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(FPS), '-f', 'h264', '-i', build + '/all.h264', '-i', build + '/audio.m4a', '-map', '0:v', '-map', '1:a', '-c', 'copy',
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-i', build + '/list.txt', '-i', build + '/audio.m4a', '-map', '0:v', '-map', '1:a', '-c', 'copy',
         '-metadata', 'title=The Heaviest Memory', '-metadata', 'comment=' + note, '-movflags', '+faststart', build + '/the-heaviest-memory.mp4'], check=True)
 
 
